@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>BugTracer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="../../icons/icon48.png" alt="" width="20" height="20">
+      <div>
+        <div class="title">BugTracer</div>
+        <div class="subtitle">Local QA Context Capture</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button id="theme-toggle" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Toggle light theme" title="Toggle light/dark theme">
+        <svg class="switch-icon" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="switch-icon" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span class="switch-thumb" aria-hidden="true"></span>
+      </button>
+      <span id="status-pill" class="pill off">Off</span>
+    </div>
+  </header>
+
+  <section id="unsupported" class="notice" hidden>
+    Cannot capture on this page (browser internal or Chrome Web Store page).
+  </section>
+
+  <main id="main">
+    <section class="site-row">
+      <div class="origin" id="site-origin">—</div>
+      <button id="toggle-site" class="btn primary" type="button">Enable on this site</button>
+    </section>
+
+    <section class="controls">
+      <div class="segmented" role="group" aria-label="Report format">
+        <button id="fmt-markdown" class="seg-btn active" type="button">Markdown</button>
+        <button id="fmt-jira" class="seg-btn" type="button">Jira Wiki</button>
+      </div>
+      <div class="actions">
+        <button id="btn-copy" class="btn primary" type="button">Copy Report</button>
+        <button id="btn-shot" class="btn" type="button">Screenshot</button>
+        <button id="btn-clear" class="btn" type="button">Clear</button>
+      </div>
+    </section>
+
+    <section class="tabs-wrap">
+      <div class="tabs" role="tablist" aria-label="Captured context">
+        <button id="tab-console" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="panel-console">
+          Console <span id="errors-count" class="tab-count">0</span>
+        </button>
+        <button id="tab-network" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-network">
+          Network <span id="requests-count" class="tab-count">0</span>
+        </button>
+      </div>
+
+      <div id="panel-console" class="tab-panel" role="tabpanel" aria-labelledby="tab-console">
+        <ul id="errors-list" class="items"></ul>
+      </div>
+
+      <div id="panel-network" class="tab-panel" role="tabpanel" aria-labelledby="tab-network" hidden>
+        <ul id="requests-list" class="items"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

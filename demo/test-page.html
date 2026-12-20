@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BugTracer Manual Regression Suite</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 820px;
+      margin: 28px auto;
+      padding: 0 20px 44px;
+      background: #141416;
+      color: #ececef;
+      line-height: 1.45;
+    }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    h2 { margin: 22px 0 8px; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; color: #9a9aa2; }
+    p { margin: 0 0 12px; color: #9a9aa2; font-size: 13px; }
+    code { background: #1d1d20; padding: 1px 5px; border-radius: 4px; font-size: 12px; color: #d4d4dc; }
+
+    .status-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0 12px;
+      padding: 12px 14px;
+      border: 1px solid #2e2e33;
+      border-radius: 10px;
+      background: #1d1d20;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hook-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .hook-pill::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .hook-pill.active {
+      color: #6ee788;
+      background: rgba(46, 160, 67, 0.14);
+      border-color: rgba(46, 160, 67, 0.45);
+    }
+    .hook-pill.inactive {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .summary-counts {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ececef;
+    }
+    .summary-counts .fail-num.has-fail { color: #f87171; }
+    .summary-counts .pass-num.has-pass { color: #6ee788; }
+    .summary-hint {
+      font-size: 11.5px;
+      color: #9a9aa2;
+      border-top: 1px solid #2e2e33;
+      padding-top: 7px;
+    }
+
+    .top-bar { display: flex; gap: 10px; align-items: center; margin: 12px 0 6px; flex-wrap: wrap; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+
+    button {
+      padding: 10px 12px;
+      border: 1px solid #2e2e33;
+      border-radius: 10px;
+      background: #1d1d20;
+      color: #ececef;
+      cursor: pointer;
+      text-align: left;
+      font: 500 12.5px/1.35 inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    button:hover:not(:disabled) { background: #26262a; border-color: #46464f; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.primary {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #14b8a6;
+      border-color: #14b8a6;
+      color: #042f2e;
+      font-weight: 600;
+    }
+    button.primary:hover:not(:disabled) { background: #2dd4bf; border-color: #2dd4bf; }
+    button.secondary {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    button.control { border-color: rgba(46, 160, 67, 0.45); }
+    button.control:hover:not(:disabled) { background: rgba(46, 160, 67, 0.1); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title { font-weight: 600; color: #ececef; }
+    .hint { display: block; font-size: 11px; color: #9a9aa2; font-weight: 400; }
+    .reason {
+      display: none;
+      margin-top: 2px;
+      font-size: 10.5px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .reason.show { display: block; }
+    .reason.pass { color: #6ee788; }
+    .reason.fail { color: #f87171; }
+
+    .badge {
+      flex-shrink: 0;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .badge.idle { color: #9a9aa2; background: #26262a; border-color: #36363d; }
+    .badge.running { color: #2dd4bf; background: rgba(20, 184, 166, 0.16); border-color: rgba(45, 212, 191, 0.45); }
+    .badge.pass { color: #6ee788; background: rgba(46, 160, 67, 0.18); border-color: rgba(46, 160, 67, 0.45); }
+    .badge.fail { color: #f87171; background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.45); }
+
+    .audit-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid #2e2e33;
+      border-radius: 10px;
+      background: #1d1d20;
+    }
+    .audit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .audit-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .audit-box textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 9px 10px;
+      border: 1px solid #2e2e33;
+      border-radius: 8px;
+      background: #0d0d0f;
+      color: #ececef;
+      resize: vertical;
+      font: 11.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .audit-box textarea:focus {
+      outline: none;
+      border-color: #14b8a6;
+      box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.25);
+    }
+    .audit-verdict {
+      font-size: 12px;
+      font-weight: 500;
+      color: #9a9aa2;
+    }
+    .audit-verdict.pass { color: #6ee788; }
+    .audit-verdict.fail { color: #f87171; }
+    .audit-verdict.warn { color: #fbbf24; }
+    .audit-leaks {
+      margin: 0;
+      padding: 8px 10px 8px 26px;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.1);
+      color: #fca5a5;
+      font: 11.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    pre {
+      margin-top: 18px;
+      padding: 12px;
+      border: 1px solid #2e2e33;
+      border-radius: 10px;
+      background: #0d0d0f;
+      min-height: 120px;
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font: 11.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #c7c7cf;
+    }
+  </style>
+</head>
+<body>
+  <h1>BugTracer Manual Regression Suite</h1>
+  <p>Serve locally with <code>python3 -m http.server 8080</code>, enable BugTracer on this origin, and run scenarios below.</p>
+
+  <section class="status-banner" aria-live="polite">
+    <div class="status-row">
+      <span id="hook-status" class="hook-pill inactive">BugTracer Hook: NOT ACTIVE — click "Enable on this site" first</span>
+      <span id="run-summary" class="summary-counts">
+        Passed: <span id="pass-count" class="pass-num">0</span> / 12 · Failed: <span id="fail-count" class="fail-num">0</span>
+      </span>
+    </div>
+    <div class="summary-hint">
+      Expected in BugTracer popup after Run All: Badge <strong>12</strong> (Console: <strong>4</strong> · Network: <strong>8</strong>) — verify <code>[REDACTED]</code> in Copy Report / cURL.
+    </div>
+  </section>
+
+  <div class="top-bar">
+    <button id="btn-run-all" class="primary" type="button">Run All Capture Scenarios</button>
+    <button id="btn-clear-log" class="secondary" type="button">Clear Page Log &amp; Reset Status</button>
+  </div>
+
+  <h2>1. Console &amp; Runtime Errors (4)</h2>
+  <div class="grid">
+    <button id="btn-console" type="button">
+      <span class="card-top"><span class="card-title">console.error (Bearer JWT)</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">Console tab · Bearer [REDACTED]</span>
+      <span class="reason"></span>
+    </button>
+    <button id="btn-throw" type="button">
+      <span class="card-top"><span class="card-title">Uncaught JS Exception</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">window.onerror · token=[REDACTED]</span>
+      <span class="reason"></span>
+    </button>
+    <button id="btn-reject" type="button">
+      <span class="card-top"><span class="card-title">Unhandled Promise Rejection</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">api_key=[REDACTED] · multi-line expandable card</span>
+      <span class="reason"></span>
+    </button>
+    <button id="btn-resource" type="button">
+      <span class="card-top"><span class="card-title">Resource Load Error</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">Missing &lt;img&gt; · capture-phase listener</span>
+      <span class="reason"></span>
+    </button>
+  </div>
+
+  <h2>2. REST / Network Errors (6)</h2>
+  <div class="grid">
+    <button id="btn-fetch-404" type="button">
+      <span class="card-top"><span class="card-title">fetch 4xx (GET 404)</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">token=[REDACTED] · Bearer [REDACTED]</span>
+      <span class="reason"></span>
+    </button>
+    <button id="btn-fetch-5xx" type="button">
+      <span class="card-top"><span class="card-title">fetch 5xx (POST 501)</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">X-API-Key &amp; JSON password redacted</span>
+      <span class="reason"></span>
+    </button>
+    <button id="btn-fetch-net" type="button">
+      <span class="card-top"><span class="card-title">fetch Network Error</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">Status ERR · 127.0.0.1:1 unreachable</span>
+      <span class="reason"></span>
+    </button>
+    <button id="btn-xhr-404" type="button">
+      <span class="card-top"><span class="card-title">XHR 4xx (GET 404)</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">access_token=[REDACTED] · Bearer [REDACTED]</span>
+      <span class="reason"></span>
+    </button>
+    <button id="btn-xhr-5xx" type="button">
+      <span class="card-top"><span class="card-title">XHR 5xx (POST 501)</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">JSON password redacted · Copy cURL</span>
+      <span class="reason"></span>
+    </button>
+    <button id="btn-xhr-net" type="button">
+      <span class="card-top"><span class="card-title">XHR Network Error</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">Status ERR · 127.0.0.1:1 unreachable</span>
+      <span class="reason"></span>
+    </button>
+  </div>
+
+  <h2>3. GraphQL 200 OK Errors (2)</h2>
+  <div class="grid">
+    <button id="btn-gql-fetch" type="button">
+      <span class="card-top"><span class="card-title">fetch GraphQL 200 Error</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">Badge 200 GQL · body stream stays readable</span>
+      <span class="reason"></span>
+    </button>
+    <button id="btn-gql-xhr" type="button">
+      <span class="card-top"><span class="card-title">XHR GraphQL 200 Error</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">Badge 200 GQL · errors &amp; extensions redacted</span>
+      <span class="reason"></span>
+    </button>
+  </div>
+
+  <h2>4. Regression &amp; Control Checks</h2>
+  <div class="grid">
+    <button id="btn-dup-burst" type="button">
+      <span class="card-top"><span class="card-title">Trigger Duplicate Burst (3×)</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">Verify (×3) deduplication in copied reports</span>
+      <span class="reason"></span>
+    </button>
+    <button id="btn-control-ok" class="control" type="button">
+      <span class="card-top"><span class="card-title">Control: Healthy 200 OK + console.log</span><span class="badge idle">IDLE</span></span>
+      <span class="hint">Must NOT increment badge or capture</span>
+      <span class="reason"></span>
+    </button>
+  </div>
+
+  <h2>5. Paste &amp; Audit Redaction</h2>
+  <section class="audit-box" aria-live="polite">
+    <div class="audit-head">
+      <div>
+        <span class="card-title">Redaction Canary Check</span>
+        <span class="hint">Scans pasted Markdown, Jira Wiki, or cURL output against all fake secrets in this page and mock JSON.</span>
+      </div>
+      <span id="audit-badge" class="badge idle">IDLE</span>
+    </div>
+    <div class="audit-controls">
+      <button id="btn-audit-paste" class="secondary" type="button">Paste &amp; Audit from Clipboard</button>
+    </div>
+    <textarea id="audit-input" rows="5" placeholder="Click Copy Report or Copy cURL in BugTracer, then paste here (Ctrl+V)..."></textarea>
+    <div id="audit-verdict" class="audit-verdict">Paste a copied report or cURL command to scan for leaked secrets.</div>
+    <ul id="audit-leaks" class="audit-leaks" hidden></ul>
+  </section>
+
+  <pre id="log">Ready.</pre>
+
+  <script>
+    const CANARY_SECRETS = [
+      { key: "jwt", label: "Bearer JWT", value: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzQyIn0.demoSigValue123" },
+      { key: "rejectApiKey", label: "Rejection api_key", value: "demo-secret-key" },
+      { key: "fetch404Token", label: "fetch 404 query token", value: "secret-fetch-token" },
+      { key: "fetch5xxApiKey", label: "fetch 5xx query api_key", value: "secret-key" },
+      { key: "fetch5xxHeaderKey", label: "fetch 5xx X-API-Key header", value: "demo-api-key-999" },
+      { key: "fetch5xxPassword", label: "fetch 5xx JSON password", value: "hunter2password" },
+      { key: "fetchNetApiKey", label: "fetch Network query api_key", value: "net-secret" },
+      { key: "xhrAccessToken", label: "XHR query access_token", value: "xhr-secret" },
+      { key: "xhr5xxPassword", label: "XHR 5xx JSON password", value: "top-secret-password" },
+      { key: "xhrNetToken", label: "XHR Network query token", value: "xhr-net-secret" },
+      { key: "gqlFetchToken", label: "GraphQL fetch query token", value: "gql-url-secret" },
+      { key: "gqlXhrHeaderKey", label: "GraphQL XHR X-API-Key header", value: "demo-key" },
+      { key: "burstConsoleToken", label: "Duplicate burst console token", value: "burst-secret" },
+      { key: "burstFetchToken", label: "Duplicate burst query token", value: "dup-secret" },
+      { key: "gqlBodyToken", label: "GraphQL error message token (mock JSON)", value: "gql-demo-secret-123" },
+      { key: "gqlExtApiKey", label: "GraphQL extensions.api_key (mock JSON)", value: "gql-secret-key" },
+    ];
+    const SECRET = Object.fromEntries(CANARY_SECRETS.map((s) => [s.key, s.value]));
+    const FAKE_JWT = SECRET.jwt;
+    const HOOK_EVENT = "__bugtracer_event__";
+    const logEl = document.getElementById("log");
+    const hookStatusEl = document.getElementById("hook-status");
+    const passCountEl = document.getElementById("pass-count");
+    const failCountEl = document.getElementById("fail-count");
+    const runAllBtn = document.getElementById("btn-run-all");
+    const clearBtn = document.getElementById("btn-clear-log");
+    const auditPasteBtn = document.getElementById("btn-audit-paste");
+    const auditInput = document.getElementById("audit-input");
+    const auditBadge = document.getElementById("audit-badge");
+    const auditVerdict = document.getElementById("audit-verdict");
+    const auditLeaks = document.getElementById("audit-leaks");
+
+    const log = (msg) => {
+      const line = `${new Date().toISOString()} — ${msg}`;
+      logEl.textContent = logEl.textContent === "Ready." ? line : `${line}\n${logEl.textContent}`;
+    };
+
+    const watchers = new Set();
+    window.addEventListener(HOOK_EVENT, (event) => {
+      const detail = event.detail;
+      if (!detail) return;
+      for (const fn of [...watchers]) fn(detail);
+    });
+
+    function checkHookStatus() {
+      const active = Boolean(window.__bugtracer_installed__);
+      hookStatusEl.className = `hook-pill ${active ? "active" : "inactive"}`;
+      hookStatusEl.textContent = active
+        ? "BugTracer Hook: ACTIVE"
+        : 'BugTracer Hook: NOT ACTIVE — click "Enable on this site" first';
+      return active;
+    }
+
+    const hookPoll = setInterval(() => {
+      if (checkHookStatus()) clearInterval(hookPoll);
+    }, 1000);
+    window.addEventListener("focus", checkHookStatus);
+    document.addEventListener("visibilitychange", checkHookStatus);
+    checkHookStatus();
+
+    const captureResults = new Map();
+    const coreScenarioIds = [
+      "btn-console", "btn-throw", "btn-reject", "btn-resource",
+      "btn-fetch-404", "btn-fetch-5xx", "btn-fetch-net",
+      "btn-xhr-404", "btn-xhr-5xx", "btn-xhr-net",
+      "btn-gql-fetch", "btn-gql-xhr",
+    ];
+    const allCardIds = [...coreScenarioIds, "btn-dup-burst", "btn-control-ok"];
+
+    function updateSummary() {
+      let passed = 0;
+      let failed = 0;
+      for (const id of coreScenarioIds) {
+        const status = captureResults.get(id);
+        if (status === "pass") passed += 1;
+        else if (status === "fail") failed += 1;
+      }
+      passCountEl.textContent = String(passed);
+      failCountEl.textContent = String(failed);
+      passCountEl.classList.toggle("has-pass", passed > 0);
+      failCountEl.classList.toggle("has-fail", failed > 0);
+    }
+
+    function setCardState(id, state, reasonText = "") {
+      const btn = document.getElementById(id);
+      const badge = btn.querySelector(".badge");
+      const reason = btn.querySelector(".reason");
+      badge.className = `badge ${state}`;
+      badge.textContent = state.toUpperCase();
+      if (reasonText) {
+        reason.textContent = reasonText;
+        reason.className = `reason show ${state}`;
+      } else {
+        reason.textContent = "";
+        reason.className = "reason";
+      }
+      if (coreScenarioIds.includes(id)) {
+        if (state === "pass" || state === "fail") captureResults.set(id, state);
+        else captureResults.delete(id);
+        updateSummary();
+      }
+    }
+
+    function waitForEvent(predicate, timeoutMs) {
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          watchers.delete(onEvent);
+          resolve(null);
+        }, timeoutMs);
+        function onEvent(detail) {
+          if (!predicate(detail)) return;
+          clearTimeout(timer);
+          watchers.delete(onEvent);
+          resolve(detail);
+        }
+        watchers.add(onEvent);
+      });
+    }
+
+    function waitForCounts(matcher, targetCount, timeoutMs) {
+      return new Promise((resolve) => {
+        const counts = { console: 0, request: 0 };
+        const timer = setTimeout(() => {
+          watchers.delete(onEvent);
+          resolve({ ok: false, counts });
+        }, timeoutMs);
+        function onEvent(detail) {
+          const slot = matcher(detail);
+          if (slot) counts[slot] += 1;
+          if (counts.console >= targetCount && counts.request >= targetCount) {
+            clearTimeout(timer);
+            watchers.delete(onEvent);
+            resolve({ ok: true, counts });
+          }
+        }
+        watchers.add(onEvent);
+      });
+    }
+
+    function watchForAnyEvent() {
+      const seen = [];
+      const onEvent = (detail) => seen.push(detail);
+      watchers.add(onEvent);
+      return {
+        seen,
+        stop: () => watchers.delete(onEvent),
+      };
+    }
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const isGqlEvent = (d, urlPart) =>
+      d.kind === "request" &&
+      d.payload.method === "GET" &&
+      d.payload.url.includes(urlPart) &&
+      d.payload.status === 200 &&
+      (d.payload.isGraphqlError === true || d.payload.statusText === "GraphQL Error");
+
+    const notCapturedMsg = "Not captured — is BugTracer enabled?";
+
+    const runners = {
+      "btn-console": async () => {
+        const waiting = waitForEvent(
+          (d) => d.kind === "error" && d.payload.kind === "console.error" && d.payload.message.includes("Auth check failed"),
+          1500,
+        );
+        console.error("Auth check failed with Bearer " + FAKE_JWT);
+        const match = await waiting;
+        log("[Console] Logged console.error with inline Bearer JWT.");
+        return match ? { ok: true } : { ok: false, reason: notCapturedMsg };
+      },
+      "btn-throw": async () => {
+        const waiting = waitForEvent(
+          (d) => d.kind === "error" && d.payload.kind === "error" && d.payload.message.includes("Simulated checkout crash"),
+          1500,
+        );
+        setTimeout(() => { throw new Error("Simulated checkout crash token=" + FAKE_JWT); }, 0);
+        const match = await waiting;
+        log("[Runtime] Triggered uncaught JS exception.");
+        return match ? { ok: true } : { ok: false, reason: notCapturedMsg };
+      },
+      "btn-reject": async () => {
+        const waiting = waitForEvent(
+          (d) => d.kind === "error" && d.payload.kind === "unhandledrejection" && d.payload.message.includes("Background sync failed"),
+          1500,
+        );
+        Promise.reject(new Error(`Background sync failed (api_key=${SECRET.rejectApiKey})\n  at syncOrders (demo.js:12:5)\n  at retryQueue (demo.js:48:9)\n  at flushAll (demo.js:83:3)`));
+        const match = await waiting;
+        log("[Runtime] Triggered unhandled promise rejection.");
+        return match ? { ok: true } : { ok: false, reason: notCapturedMsg };
+      },
+      "btn-resource": async () => {
+        const waiting = waitForEvent(
+          (d) => d.kind === "error" && d.payload.kind === "error" && d.payload.message.startsWith("Resource load error:") && d.payload.message.includes("__missing-image-404.png"),
+          1500,
+        );
+        const img = document.createElement("img");
+        img.src = `./__missing-image-404.png?v=${Date.now()}`;
+        img.alt = "";
+        img.style.display = "none";
+        document.body.appendChild(img);
+        const match = await waiting;
+        log("[Resource] Appended missing <img> to trigger capture-phase error.");
+        return match ? { ok: true } : { ok: false, reason: notCapturedMsg };
+      },
+      "btn-fetch-404": async () => {
+        const waiting = waitForEvent(
+          (d) => d.kind === "request" && d.payload.method === "GET" && d.payload.url.includes("__missing-404") && d.payload.status === 404,
+          2000,
+        );
+        const res = await fetch(`./__missing-404?token=${SECRET.fetch404Token}`, {
+          headers: { "Authorization": "Bearer " + FAKE_JWT },
+        });
+        const match = await waiting;
+        log(`[fetch 4xx] ${res.status} ${res.statusText}`);
+        return match ? { ok: true } : { ok: false, reason: notCapturedMsg };
+      },
+      "btn-fetch-5xx": async () => {
+        const waiting = waitForEvent(
+          (d) => d.kind === "request" && d.payload.method === "POST" && d.payload.url.includes("__missing-endpoint") && d.payload.status >= 500 && d.payload.status < 600,
+          2000,
+        );
+        const res = await fetch(`./__missing-endpoint?api_key=${SECRET.fetch5xxApiKey}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-API-Key": SECRET.fetch5xxHeaderKey,
+            "Authorization": "Bearer " + FAKE_JWT,
+          },
+          body: JSON.stringify({ user: "qa@example.com", password: SECRET.fetch5xxPassword }),
+        });
+        const match = await waiting;
+        log(`[fetch 5xx] ${res.status} ${res.statusText}`);
+        return match ? { ok: true } : { ok: false, reason: notCapturedMsg };
+      },
+      "btn-fetch-net": async () => {
+        const waiting = waitForEvent(
+          (d) => d.kind === "request" && d.payload.method === "GET" && d.payload.url.includes("127.0.0.1:1/unreachable") && d.payload.status === 0,
+          2000,
+        );
+        try {
+          await fetch(`http://127.0.0.1:1/unreachable?api_key=${SECRET.fetchNetApiKey}`, {
+            headers: { "Authorization": "Bearer " + FAKE_JWT },
+          });
+        } catch (err) {
+          log(`[fetch ERR] ${err.message}`);
+        }
+        const match = await waiting;
+        return match ? { ok: true } : { ok: false, reason: notCapturedMsg };
+      },
+      "btn-xhr-404": async () => {
+        const waiting = waitForEvent(
+          (d) => d.kind === "request" && d.payload.method === "GET" && d.payload.url.includes("__xhr-missing-404") && d.payload.status === 404,
+          2000,
+        );
+        await new Promise((resolve) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("GET", `./__xhr-missing-404?access_token=${SECRET.xhrAccessToken}`);
+          xhr.setRequestHeader("Authorization", "Bearer " + FAKE_JWT);
+          xhr.addEventListener("loadend", () => {
+            log(`[XHR 4xx] ${xhr.status} ${xhr.statusText}`);
+            resolve();
+          });
+          xhr.send();
+        });
+        const match = await waiting;
+        return match ? { ok: true } : { ok: false, reason: notCapturedMsg };
+      },
+      "btn-xhr-5xx": async () => {
+        const waiting = waitForEvent(
+          (d) => d.kind === "request" && d.payload.method === "POST" && d.payload.url.includes("__xhr-missing") && d.payload.status >= 500 && d.payload.status < 600,
+          2000,
+        );
+        await new Promise((resolve) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", `./__xhr-missing?access_token=${SECRET.xhrAccessToken}`);
+          xhr.setRequestHeader("Content-Type", "application/json");
+          xhr.setRequestHeader("Authorization", "Bearer " + FAKE_JWT);
+          xhr.addEventListener("loadend", () => {
+            log(`[XHR 5xx] ${xhr.status} ${xhr.statusText}`);
+            resolve();
+          });
+          xhr.send(JSON.stringify({ action: "login", password: SECRET.xhr5xxPassword, remember: true }));
+        });
+        const match = await waiting;
+        return match ? { ok: true } : { ok: false, reason: notCapturedMsg };
+      },
+      "btn-xhr-net": async () => {
+        const waiting = waitForEvent(
+          (d) => d.kind === "request" && d.payload.method === "GET" && d.payload.url.includes("127.0.0.1:1/xhr-unreachable") && d.payload.status === 0,
+          2000,
+        );
+        await new Promise((resolve) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("GET", `http://127.0.0.1:1/xhr-unreachable?token=${SECRET.xhrNetToken}`);
+          xhr.addEventListener("loadend", () => {
+            log(`[XHR ERR] status=${xhr.status}`);
+            resolve();
+          });
+          xhr.send();
+        });
+        const match = await waiting;
+        return match ? { ok: true } : { ok: false, reason: notCapturedMsg };
+      },
+      "btn-gql-fetch": async () => {
+        const waiting = waitForEvent((d) => isGqlEvent(d, "mock-graphql-error.json"), 2000);
+        let streamOk = false;
+        let streamErr = "";
+        try {
+          const res = await fetch(`./mock-graphql-error.json?token=${SECRET.gqlFetchToken}`, {
+            headers: { "Authorization": "Bearer " + FAKE_JWT },
+          });
+          const data = await res.json();
+          streamOk = Array.isArray(data.errors) && data.errors.length > 0;
+          log(`[fetch GQL] HTTP ${res.status}, errors=${data.errors?.length || 0} (page JSON read OK)`);
+        } catch (err) {
+          streamErr = err.message;
+          log(`[fetch GQL] Stream read failed: ${err.message}`);
+        }
+        const match = await waiting;
+        if (!streamOk) return { ok: false, reason: `Page stream error: ${streamErr || "missing errors"}` };
+        if (!match) return { ok: false, reason: notCapturedMsg };
+        return { ok: true, reason: "200 GQL captured · JSON read OK" };
+      },
+      "btn-gql-xhr": async () => {
+        const waiting = waitForEvent((d) => isGqlEvent(d, "mock-graphql-error.json"), 2000);
+        await new Promise((resolve) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("GET", "./mock-graphql-error.json");
+          xhr.setRequestHeader("X-API-Key", SECRET.gqlXhrHeaderKey);
+          xhr.addEventListener("loadend", () => {
+            const parsed = JSON.parse(xhr.responseText);
+            log(`[XHR GQL] HTTP ${xhr.status}, errors=${parsed.errors?.length || 0}`);
+            resolve();
+          });
+          xhr.send();
+        });
+        const match = await waiting;
+        return match ? { ok: true, reason: "200 GQL captured" } : { ok: false, reason: notCapturedMsg };
+      },
+      "btn-dup-burst": async () => {
+        const waiting = waitForCounts((d) => {
+          if (d.kind === "error" && d.payload.kind === "console.error" && d.payload.message.includes("Duplicate burst error")) {
+            return "console";
+          }
+          if (d.kind === "request" && d.payload.method === "GET" && d.payload.url.includes("__missing-dup-404") && d.payload.status === 404) {
+            return "request";
+          }
+          return null;
+        }, 3, 2500);
+        for (let i = 0; i < 3; i++) {
+          console.error(`Duplicate burst error for token=${SECRET.burstConsoleToken}`);
+          await fetch(`./__missing-dup-404?token=${SECRET.burstFetchToken}`);
+        }
+        const res = await waiting;
+        log(`[Burst] Captured console=${res.counts.console}/3, fetch=${res.counts.request}/3.`);
+        return res.ok
+          ? { ok: true, reason: "3× console + 3× fetch captured" }
+          : { ok: false, reason: `Captured ${res.counts.console}/3 console, ${res.counts.request}/3 fetch` };
+      },
+      "btn-control-ok": async () => {
+        const watcher = watchForAnyEvent();
+        const res = await fetch("./mock-ok.json");
+        const data = await res.json();
+        console.log("Healthy control response:", data);
+        await sleep(500);
+        watcher.stop();
+        const count = watcher.seen.length;
+        log(`[Control] HTTP ${res.status} (${JSON.stringify(data)}) — captured ${count} event(s).`);
+        return count === 0
+          ? { ok: true, reason: "0 false positives" }
+          : { ok: false, reason: `False positive: ${count} event(s) captured` };
+      },
+    };
+
+    async function runCard(id) {
+      checkHookStatus();
+      setCardState(id, "running");
+      try {
+        const result = await runners[id]();
+        setCardState(id, result.ok ? "pass" : "fail", result.reason || "");
+        return result.ok;
+      } catch (err) {
+        setCardState(id, "fail", err?.message || "Unexpected error");
+        return false;
+      }
+    }
+
+    let isRunningAll = false;
+    for (const id of allCardIds) {
+      document.getElementById(id).addEventListener("click", () => {
+        if (!isRunningAll) runCard(id);
+      });
+    }
+
+    runAllBtn.addEventListener("click", async () => {
+      if (isRunningAll) return;
+      isRunningAll = true;
+      runAllBtn.disabled = true;
+      clearBtn.disabled = true;
+      for (const id of coreScenarioIds) setCardState(id, "idle");
+      log(`[Run All] Starting ${coreScenarioIds.length} capture scenarios sequentially...`);
+
+      let passed = 0;
+      const failedNames = [];
+      for (const id of coreScenarioIds) {
+        const ok = await runCard(id);
+        if (ok) passed += 1;
+        else failedNames.push(document.querySelector(`#${id} .card-title`).textContent);
+        await sleep(60);
+      }
+
+      if (failedNames.length === 0) {
+        log(`[Run All] PASS: ${passed}/${coreScenarioIds.length} — verify popup Badge 12 (Console: 4 · Network: 8) and [REDACTED] values.`);
+      } else {
+        log(`[Run All] FAIL: ${passed}/${coreScenarioIds.length} passed. Failed: ${failedNames.join(", ")}`);
+      }
+
+      isRunningAll = false;
+      runAllBtn.disabled = false;
+      clearBtn.disabled = false;
+    });
+
+    function detectReportFormat(text) {
+      if (/^curl\s+-X\b/m.test(text)) return "cURL";
+      if (/^##\s+Bug Report\b/m.test(text) || /^###\s+(Environment|Console Errors|Failed Network Requests)\b/m.test(text)) {
+        return "Markdown Report";
+      }
+      if (/^h2\.\s+Bug Report\b/m.test(text) || /^h3\.\s+(Environment|Console Errors|Failed Network Requests)\b/m.test(text)) {
+        return "Jira Wiki Report";
+      }
+      return "Plain Text";
+    }
+
+    function extractReportCounts(text, format) {
+      if (format !== "Markdown Report" && format !== "Jira Wiki Report") return "";
+      const prefix = format === "Markdown Report" ? "###" : "h3\\.";
+      const consoleMatch = text.match(new RegExp(`${prefix}\\s+Console Errors \\(([^)]+)\\)`));
+      const networkMatch = text.match(new RegExp(`${prefix}\\s+Failed Network Requests \\(([^)]+)\\)`));
+      const parts = [];
+      if (consoleMatch) parts.push(`Console: ${consoleMatch[1]}`);
+      if (networkMatch) parts.push(`Network: ${networkMatch[1]}`);
+      return parts.length > 0 ? ` · ${parts.join(" · ")}` : "";
+    }
+
+    function safeDecode(text) {
+      try {
+        return decodeURIComponent(text);
+      } catch {
+        return text.replace(/%(?:[0-9A-Fa-f]{2})+/g, (m) => {
+          try {
+            return decodeURIComponent(m);
+          } catch {
+            return m;
+          }
+        });
+      }
+    }
+
+    function resetAudit() {
+      auditInput.value = "";
+      auditBadge.className = "badge idle";
+      auditBadge.textContent = "IDLE";
+      auditVerdict.className = "audit-verdict";
+      auditVerdict.textContent = "Paste a copied report or cURL command to scan for leaked secrets.";
+      auditLeaks.innerHTML = "";
+      auditLeaks.hidden = true;
+    }
+
+    function runRedactionAudit(raw) {
+      auditLeaks.innerHTML = "";
+      auditLeaks.hidden = true;
+      if (!raw || !raw.trim()) {
+        auditBadge.className = "badge idle";
+        auditBadge.textContent = "IDLE";
+        auditVerdict.className = "audit-verdict";
+        auditVerdict.textContent = "Paste a copied report or cURL command to scan for leaked secrets.";
+        return;
+      }
+
+      const decoded = safeDecode(raw);
+      const format = detectReportFormat(raw);
+      const countsSuffix = extractReportCounts(raw, format);
+      const redactedCount = (raw.match(/\[REDACTED\]/g) || []).length;
+      const markerLabel = `${redactedCount} [REDACTED] marker${redactedCount === 1 ? "" : "s"}`;
+      const leaks = CANARY_SECRETS.filter(({ value }) => raw.includes(value) || decoded.includes(value));
+
+      if (leaks.length > 0) {
+        auditBadge.className = "badge fail";
+        auditBadge.textContent = "FAIL";
+        auditVerdict.className = "audit-verdict fail";
+        auditVerdict.textContent = `FAIL · ${leaks.length} leaked secret${leaks.length === 1 ? "" : "s"} · ${markerLabel} · Format: ${format}${countsSuffix}`;
+        for (const leak of leaks) {
+          const li = document.createElement("li");
+          li.textContent = `${leak.label}: ${leak.value}`;
+          auditLeaks.append(li);
+        }
+        auditLeaks.hidden = false;
+        log(`[Audit] FAIL: ${leaks.length} leaked secret(s) in ${format}.`);
+        return;
+      }
+
+      if (redactedCount === 0) {
+        auditBadge.className = "badge fail";
+        auditBadge.textContent = "FAIL";
+        auditVerdict.className = "audit-verdict fail";
+        auditVerdict.textContent = `FAIL · 0 [REDACTED] markers detected · Format: ${format}${countsSuffix} — copy a report or cURL with redacted values.`;
+        log(`[Audit] FAIL: No [REDACTED] markers found in ${format}.`);
+        return;
+      }
+
+      auditBadge.className = "badge pass";
+      auditBadge.textContent = "PASS";
+      auditVerdict.className = "audit-verdict pass";
+      auditVerdict.textContent = `PASS · 0 leaked secrets · ${markerLabel} · Format: ${format}${countsSuffix}`;
+      log(`[Audit] PASS: 0 leaked secrets, ${markerLabel} (${format}).`);
+    }
+
+    auditInput.addEventListener("input", () => runRedactionAudit(auditInput.value));
+    auditInput.addEventListener("paste", () => {
+      setTimeout(() => runRedactionAudit(auditInput.value), 0);
+    });
+
+    auditPasteBtn.addEventListener("click", async () => {
+      if (!navigator.clipboard?.readText) {
+        auditVerdict.className = "audit-verdict warn";
+        auditVerdict.textContent = "Clipboard API unavailable — click the box below and paste manually with Ctrl+V.";
+        return;
+      }
+      try {
+        const text = await navigator.clipboard.readText();
+        auditInput.value = text;
+        runRedactionAudit(text);
+      } catch {
+        auditVerdict.className = "audit-verdict warn";
+        auditVerdict.textContent = "Clipboard access blocked — click the box below and paste manually with Ctrl+V.";
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      logEl.textContent = "Ready.";
+      for (const id of allCardIds) setCardState(id, "idle");
+      resetAudit();
+      checkHookStatus();
+    });
+  </script>
+</body>
+</html>

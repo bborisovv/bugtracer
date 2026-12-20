@@ -1,0 +1,12 @@
+{
+  "data": null,
+  "errors": [
+    {
+      "message": "Not authorized for token=gql-demo-secret-123",
+      "extensions": {
+        "code": "FORBIDDEN",
+        "api_key": "gql-secret-key"
+      }
+    }
+  ]
+}
