@@ -96,4 +96,4 @@ npm run test:coverage
 
 ## License
 
-MIT
+[MIT](LICENSE)
