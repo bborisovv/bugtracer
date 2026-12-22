@@ -296,12 +296,35 @@ el.btnCopy.addEventListener("click", async () => {
   flash(el.btnCopy, "Copied");
 });
 
-el.btnShot.addEventListener("click", async () => {
-  const dataUrl = await chrome.tabs.captureVisibleTab(null, { format: "png" });
+function downloadDataUrl(dataUrl, filename) {
   const a = document.createElement("a");
   a.href = dataUrl;
-  a.download = `bugtracer-${fileTimestamp()}.png`;
+  a.download = filename;
   a.click();
+}
+
+el.btnShot.addEventListener("click", async () => {
+  const dataUrl = await chrome.tabs.captureVisibleTab(null, { format: "png" });
+  const filename = `bugtracer-${fileTimestamp()}.png`;
+  const key = `screenshot_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+  try {
+    // Hand off via session storage so large data URLs stay out of persistent storage.
+    await chrome.storage.session.set({ [key]: { dataUrl, filename } });
+    const tabOpts = {
+      url: chrome.runtime.getURL(`src/editor/editor.html?id=${encodeURIComponent(key)}`),
+    };
+    if (activeTab) {
+      if (typeof activeTab.index === "number") tabOpts.index = activeTab.index + 1;
+      if (activeTab.id != null) tabOpts.openerTabId = activeTab.id;
+      if (activeTab.windowId != null) tabOpts.windowId = activeTab.windowId;
+    }
+    await chrome.tabs.create(tabOpts);
+  } catch {
+    // Fall back to direct download if session storage quota is exceeded.
+    await chrome.storage.session.remove(key).catch(() => {});
+    downloadDataUrl(dataUrl, filename);
+  }
 });
 
 el.btnClear.addEventListener("click", async () => {

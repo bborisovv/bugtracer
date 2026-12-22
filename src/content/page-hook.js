@@ -82,6 +82,7 @@
     return origConsoleError.apply(this, args);
   };
 
+  // Use capture phase because resource load errors (e.g., broken <img>) do not bubble.
   window.addEventListener("error", (event) => {
     const target = event.target;
     const isResource = target && target !== window && (target.src || target.href);
@@ -149,6 +150,7 @@
           isJsonHeader(res.headers.get("content-type")) &&
           Number(res.headers.get("content-length") || 0) <= MAX_GRAPHQL_INSPECT_BYTES
         ) {
+          // Clone before reading so the page's own response body stream stays readable.
           res.clone().text().then((text) => {
             if (!isGraphqlErrorText(text)) return;
             emit("request", {

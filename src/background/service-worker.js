@@ -1,5 +1,6 @@
 import { redactBody, redactHeaders, redactText, redactUrl } from "../lib/redactor.js";
 
+// Keep separate caps so a burst in one category doesn't evict the other.
 const MAX_ERRORS = 50;
 const MAX_REQUESTS = 50;
 const BADGE_COLOR = "#d93025";
@@ -170,7 +171,7 @@ chrome.runtime.onInstalled.addListener(() => { syncContentScripts(); });
 chrome.runtime.onStartup.addListener(() => { syncContentScripts(); });
 
 // Chrome closes the extension popup when chrome.permissions.request() opens its prompt,
-// so persist, register, and inject from permissions.onAdded in the service worker.
+// so persist, register and inject from permissions.onAdded in the service worker.
 chrome.permissions.onAdded.addListener((permissions) => {
   if (permissions.origins?.length) enableOrigins(permissions.origins);
 });

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>BugTracer Editor</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="group brand">
+      <img src="../../icons/icon48.png" alt="" width="20" height="20">
+      <span class="title">BugTracer</span>
+    </div>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <div class="group" role="group" aria-label="Annotation tools">
+      <button class="tool-btn active" data-tool="arrow" type="button" title="Arrow (A)">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 19 19 5M11 5h8v8"></path>
+        </svg>
+        <span>Arrow</span><kbd>A</kbd>
+      </button>
+      <button class="tool-btn" data-tool="rect" type="button" title="Rectangle (R)">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="6" width="16" height="12" rx="2"></rect>
+        </svg>
+        <span>Rect</span><kbd>R</kbd>
+      </button>
+      <button class="tool-btn" data-tool="pixelate" type="button" title="Redact / Pixelate (P)">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+          <rect x="4" y="4" width="5" height="5" rx="1"></rect>
+          <rect x="15" y="4" width="5" height="5" rx="1" opacity="0.55"></rect>
+          <rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect>
+          <rect x="4" y="15" width="5" height="5" rx="1" opacity="0.55"></rect>
+          <rect x="15" y="15" width="5" height="5" rx="1"></rect>
+        </svg>
+        <span>Pixelate</span><kbd>P</kbd>
+      </button>
+      <button class="tool-btn" data-tool="text" type="button" title="Text (T)">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 6h14M12 6v13M9 19h6"></path>
+        </svg>
+        <span>Text</span><kbd>T</kbd>
+      </button>
+    </div>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <div id="swatch-group" class="group" role="group" aria-label="Color presets">
+      <button class="swatch active" data-color="#ef4444" style="--swatch:#ef4444" type="button" aria-label="Red" title="Red"></button>
+      <button class="swatch" data-color="#f59e0b" style="--swatch:#f59e0b" type="button" aria-label="Amber" title="Amber"></button>
+      <button class="swatch" data-color="#14b8a6" style="--swatch:#14b8a6" type="button" aria-label="Teal" title="Teal"></button>
+    </div>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <div id="size-stepper" class="group stepper" role="group" aria-label="Annotation size">
+      <button id="btn-size-down" class="step-btn" type="button" title="Smaller ([)" aria-label="Smaller" aria-disabled="false">-</button>
+      <span id="size-label" class="step-label">M</span>
+      <button id="btn-size-up" class="step-btn" type="button" title="Larger (])" aria-label="Larger" aria-disabled="false">+</button>
+    </div>
+
+    <button id="btn-text-bg" class="btn bg-toggle" type="button" title="Text background" aria-label="Text background: Fill: Dark" data-bg="dark" hidden>
+      <span class="bg-swatch" aria-hidden="true"></span>
+      <span id="text-bg-label">Fill: Dark</span>
+    </button>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <div class="group" role="group" aria-label="History">
+      <button id="btn-undo" class="btn" type="button" title="Undo (Ctrl+Z)" disabled>Undo</button>
+      <button id="btn-redo" class="btn" type="button" title="Redo (Ctrl+Shift+Z / Ctrl+Y)" disabled>Redo</button>
+      <button id="btn-clear" class="btn" type="button" title="Clear annotations" disabled>Clear</button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="group actions">
+      <button id="btn-copy" class="btn" type="button" title="Copy PNG (Ctrl+C)" disabled>Copy PNG</button>
+      <button id="btn-save" class="btn primary" type="button" title="Save PNG (Ctrl+S)" disabled>Save PNG</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section id="empty-state" class="empty-state" hidden>
+      <h1>No screenshot loaded</h1>
+      <p>This capture was already opened or cleared. Click <strong>Screenshot</strong> in the popup to take a new one.</p>
+    </section>
+
+    <div id="canvas-stage" class="canvas-stage" hidden>
+      <canvas id="canvas"></canvas>
+      <div id="text-box" class="text-box" data-bg="dark" hidden>
+        <textarea id="text-input" class="text-input" rows="1" maxlength="500" aria-label="Text annotation"></textarea>
+        <span id="text-hint" class="text-hint" aria-hidden="true">Type a note, Enter to place</span>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="editor.js"></script>
+</body>
+</html>

@@ -41,7 +41,7 @@ describe("redactText", () => {
     assert.equal(redactText("auth_type=oauth"), "auth_type=oauth");
   });
 
-  it("masks standalone Google API keys, SAPISIDHASH variants, and tunneled header strings", () => {
+  it("masks standalone Google API keys, SAPISIDHASH variants and tunneled header strings", () => {
     const fakeKey = "AIzaSyFakeDemoKey000000000000000000000";
     const fakeHash = "1700000000_0000000000abcdef1234567890_u";
     const fakeServerTok = "fake-srv-token-998877";
@@ -67,6 +67,7 @@ describe("redactText", () => {
   });
 
   it("masks provider token prefixes and PEM private key blocks without false positives", () => {
+    // Concatenate fake tokens so GitHub Secret Scanning doesn't flag test fixtures.
     const tokens = [
       ["AWS", "AK" + "IA" + "IOSFODNN7EXAMPLE"],
       ["AWS STS", "AS" + "IA" + "1234567890ABCDEF"],
@@ -163,14 +164,14 @@ describe("redactUrl", () => {
     );
   });
 
-  it("handles URLs without query strings, empty segments, flag params, and malformed encoding", () => {
+  it("handles URLs without query strings, empty segments, flag params and malformed encoding", () => {
     assert.equal(redactUrl(""), "");
     assert.equal(redactUrl(null), "");
     assert.equal(redactUrl("/api/health#section"), "/api/health#section");
     assert.equal(redactUrl("/search?debug&&%E0%A4%A=val&token=abc"), "/search?debug&&%E0%A4%A=val&token=[REDACTED]");
   });
 
-  it("redacts Google-style RPC session params, %24httpHeaders, and embedded encoded headers", () => {
+  it("redacts Google-style RPC session params, %24httpHeaders and embedded encoded headers", () => {
     const fakeKey = "AIzaSyFakeDemoKey111111111111111111111";
     const fakeHash = "1700000001_deadbeef0000111122223333_p";
     const fakeServerTok = "fake-server-token-abc";
@@ -199,6 +200,7 @@ describe("redactUrl", () => {
   });
 
   it("redacts URL Basic Auth and embedded/encoded tokens in paths and query params", () => {
+    // Split prefixes to avoid triggering GitHub Push Protection on synthetic fixtures.
     const gh = "ghp" + "_" + "z".repeat(24);
     const aws = "AK" + "IA" + "0000111122223333";
     const stripe = "sk" + "_live_" + "9".repeat(20);

@@ -224,7 +224,7 @@
 </head>
 <body>
   <h1>BugTracer Manual Regression Suite</h1>
-  <p>Serve locally with <code>python3 -m http.server 8080</code>, enable BugTracer on this origin, and run scenarios below.</p>
+  <p>Serve locally with <code>python3 -m http.server 8080</code>, enable BugTracer on this origin and run scenarios below.</p>
 
   <section class="status-banner" aria-live="polite">
     <div class="status-row">
@@ -240,10 +240,10 @@
 
   <div class="top-bar">
     <button id="btn-run-all" class="primary" type="button">Run All Capture Scenarios</button>
-    <button id="btn-clear-log" class="secondary" type="button">Clear Page Log &amp; Reset Status</button>
+    <button id="btn-clear-log" class="secondary" type="button">Clear Page Log and Reset Status</button>
   </div>
 
-  <h2>1. Console &amp; Runtime Errors (4)</h2>
+  <h2>1. Console and Runtime Errors (4)</h2>
   <div class="grid">
     <button id="btn-console" type="button">
       <span class="card-top"><span class="card-title">console.error (Bearer JWT)</span><span class="badge idle">IDLE</span></span>
@@ -276,7 +276,7 @@
     </button>
     <button id="btn-fetch-5xx" type="button">
       <span class="card-top"><span class="card-title">fetch 5xx (POST 501)</span><span class="badge idle">IDLE</span></span>
-      <span class="hint">X-API-Key &amp; JSON password redacted</span>
+      <span class="hint">X-API-Key and JSON password redacted</span>
       <span class="reason"></span>
     </button>
     <button id="btn-fetch-net" type="button">
@@ -310,12 +310,12 @@
     </button>
     <button id="btn-gql-xhr" type="button">
       <span class="card-top"><span class="card-title">XHR GraphQL 200 Error</span><span class="badge idle">IDLE</span></span>
-      <span class="hint">Badge 200 GQL · errors &amp; extensions redacted</span>
+      <span class="hint">Badge 200 GQL · errors and extensions redacted</span>
       <span class="reason"></span>
     </button>
   </div>
 
-  <h2>4. Regression &amp; Control Checks</h2>
+  <h2>4. Regression and Control Checks</h2>
   <div class="grid">
     <button id="btn-dup-burst" type="button">
       <span class="card-top"><span class="card-title">Trigger Duplicate Burst (3×)</span><span class="badge idle">IDLE</span></span>
@@ -329,7 +329,7 @@
     </button>
   </div>
 
-  <h2>5. Paste &amp; Audit Redaction</h2>
+  <h2>5. Paste and Audit Redaction</h2>
   <section class="audit-box" aria-live="polite">
     <div class="audit-head">
       <div>
@@ -339,7 +339,7 @@
       <span id="audit-badge" class="badge idle">IDLE</span>
     </div>
     <div class="audit-controls">
-      <button id="btn-audit-paste" class="secondary" type="button">Paste &amp; Audit from Clipboard</button>
+      <button id="btn-audit-paste" class="secondary" type="button">Paste and Audit from Clipboard</button>
     </div>
     <textarea id="audit-input" rows="5" placeholder="Click Copy Report or Copy cURL in BugTracer, then paste here (Ctrl+V)..."></textarea>
     <div id="audit-verdict" class="audit-verdict">Paste a copied report or cURL command to scan for leaked secrets.</div>

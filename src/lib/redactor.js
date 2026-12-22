@@ -60,9 +60,12 @@ const SENSITIVE_KEYS = new Set([
   "cvv",
 ]);
 
+// Bound multi-line PEM length to avoid ReDoS on unclosed blocks.
 const PEM_PRIVATE_KEY_RE = /-----BEGIN [A-Z0-9 ]{0,32}PRIVATE KEY-----[\s\S]{0,16384}?-----END [A-Z0-9 ]{0,32}PRIVATE KEY-----/g;
+// Insert literal [REDACTED] rather than percent-encoding it to %5BREDACTED%5D.
 const URL_AUTH_RE = /([a-z][a-z0-9+.-]*:\/\/)([^/\s?#@:]+)(?::([^/\s?#@]*))?@/gi;
 const BEARER_RE = /\b(Bearer)\s+(?!\[REDACTED\])[^\s"',;)]+/gi;
+// Match high-signal prefixes instead of entropy to avoid false positives on UUIDs, trace IDs and hashes.
 const JWT_RE = /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g;
 const GOOGLE_API_KEY_RE = /\bAIza[0-9A-Za-z_-]{20,}/g;
 const AWS_KEY_RE = /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g;

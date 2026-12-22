@@ -33,7 +33,7 @@ const REQUEST_SAMPLE = {
 };
 
 describe("formatMarkdown", () => {
-  it("formats environment, console errors, and failed requests", () => {
+  it("formats environment, console errors and failed requests", () => {
     const md = formatMarkdown({ env: ENV, errors: [ERROR_SAMPLE], requests: [REQUEST_SAMPLE] });
     assert.match(md, /## Bug Report/);
     assert.match(md, /### Environment/);
@@ -69,7 +69,7 @@ describe("formatMarkdown", () => {
 });
 
 describe("formatJiraWiki", () => {
-  it("formats using Jira wiki headings, bullets, and code blocks", () => {
+  it("formats using Jira wiki headings, bullets and code blocks", () => {
     const wiki = formatJiraWiki({ env: ENV, errors: [ERROR_SAMPLE], requests: [REQUEST_SAMPLE] });
     assert.match(wiki, /h2\. Bug Report/);
     assert.match(wiki, /h3\. Environment/);
@@ -102,7 +102,7 @@ describe("formatJiraWiki", () => {
     assert.match(wiki, /\(×3\)/);
   });
 
-  it("handles omitted args, network errors, mixed GraphQL + REST, and object bodies", () => {
+  it("handles omitted args, network errors, mixed GraphQL + REST and object bodies", () => {
     const mdEmpty = formatMarkdown();
     assert.match(mdEmpty, /- \*\*URL\*\*: N\/A/);
     assert.match(mdEmpty, /- \*\*Browser \/ OS\*\*: N\/A/);
@@ -183,7 +183,7 @@ describe("formatCurl", () => {
     assert.ok(!cmd.includes("gql-url-secret"));
   });
 
-  it("handles empty headers/body, omitted args, object body, and single quotes in URL/headers", () => {
+  it("handles empty headers/body, omitted args, object body and single quotes in URL/headers", () => {
     assert.equal(formatCurl(), "curl -X 'GET' \\\n  ''");
     const cmd = formatCurl({
       url: "https://api.example.com/it's?token=raw",
@@ -364,7 +364,7 @@ describe("code block escaping", () => {
 });
 
 describe("tunneled RPC auth & session redaction in reports", () => {
-  it("redacts synthetic Google-style executeGraphqlStream URLs and headers across cURL, Markdown, and Jira Wiki", () => {
+  it("redacts synthetic Google-style executeGraphqlStream URLs and headers across cURL, Markdown and Jira Wiki", () => {
     const fakeKey = "AIzaSyFakeDemoKey222222222222222222222";
     const fakeHash = "1700000002_cafebabe9999888877776666_u";
     const fakeServerTok = "fake-srv-tok-xyz123";
