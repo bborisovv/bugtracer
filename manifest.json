@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "BugTracer",
   "version": "1.0.0",
-  "description": "Local QA Context Capture — privacy-first, local-only bug report context capture.",
+  "description": "Local-only bug reporting: capture console errors, failed requests and screenshots with quick markup.",
   "permissions": ["activeTab", "scripting", "storage"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
   "background": {
@@ -10,7 +10,7 @@
     "type": "module"
   },
   "action": {
-    "default_title": "BugTracer — Local QA Context Capture",
+    "default_title": "BugTracer - Local QA Context Capture",
     "default_popup": "src/popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
