@@ -3,7 +3,8 @@
   "scripts": {
     "test": "node --test",
     "test:coverage": "node --test --experimental-test-coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "demo": "node demo/serve.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1"
