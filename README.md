@@ -1,6 +1,8 @@
 # BugTracer
 
-BugTracer is a Manifest V3 Chrome extension for capturing bug report context locally, with zero runtime dependencies and no build step. It collects console errors, failed REST/GraphQL requests and annotated screenshots into a redacted report without sending data outside the browser.
+BugTracer is a Manifest V3 Chrome extension for capturing bug report context locally, with zero runtime dependencies and no build step. It collects console errors, failed REST/GraphQL requests and annotated screenshots into a redacted report without sending data outside the browser. No account required.
+
+Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/bugtracer/mpbbdhhjpehlhaofeoadladodegppbeg).
 
 <p align="center">
   <img src="docs/bugtracer-overview.png" alt="BugTracer overview showing the popup and screenshot editor" width="840" />
@@ -73,7 +75,13 @@ Native ES modules throughout (only `@playwright/test` is in `devDependencies` fo
 - `demo/`: Local Node server (`serve.js`), regression page (`test-page.html`), JSON fixtures, checkout mockup (`store-mockup.html`) and [REGRESSION_CHECKLIST.md](demo/REGRESSION_CHECKLIST.md).
 - Docs and CI: [PRIVACY.md](PRIVACY.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
-## Load Unpacked in Chrome
+## Installation
+
+### Chrome Web Store (Recommended)
+
+Install **BugTracer** directly from the [Chrome Web Store](https://chromewebstore.google.com/detail/bugtracer/mpbbdhhjpehlhaofeoadladodegppbeg), then pin it to your toolbar.
+
+### Load from Source (Development)
 
 1. Open `chrome://extensions`.
 2. Turn on **Developer mode**.
@@ -132,7 +140,7 @@ npm run test:e2e
 
 - Chrome match patterns forbid ports, so enabling `http://localhost:3000` grants permission for `http://localhost/*`.
 - Extensions cannot access browser internal pages (`chrome://`, `edge://`) or the Chrome Web Store.
-- No data leaves the browser.
+- No account required and no data leaves the browser.
 - Automated redaction covers common auth patterns and key formats; give reports a quick scan before posting them publicly.
 
 ## Docs and License
